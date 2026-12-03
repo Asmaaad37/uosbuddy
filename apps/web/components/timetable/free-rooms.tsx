@@ -19,6 +19,7 @@ import {
   type Busy,
   type RoomInfo,
 } from "@/lib/timetable/free-rooms";
+import { pakistanToday } from "@/lib/calendar";
 import { duration, pakistanNow } from "@/lib/timetable/week";
 
 const pad = (min: number) => minToTime(min).padStart(5, "0");
@@ -27,7 +28,16 @@ const pad = (min: number) => minToTime(min).padStart(5, "0");
  * Phase 11.3: free rooms now (Pakistan time) or at a chosen day and time, from this week's
  * published timetable. Rooms with no classes count as free; back-to-back classes as one run.
  */
-export function FreeRoomFinder({ rooms, busy }: { rooms: RoomInfo[]; busy: Busy[] }) {
+export function FreeRoomFinder({
+  rooms,
+  busy,
+  updated,
+}: {
+  rooms: RoomInfo[];
+  busy: Busy[];
+  /** When the timetable was last published, e.g. "18 Nov" (launch fix 9). */
+  updated?: string | null;
+}) {
   // Set after mount so the server and the device agree; Pakistan time either way.
   const [at, setAt] = useState<{ day: number; min: number } | null>(null);
   const [building, setBuilding] = useState<string | null>(null);
@@ -35,7 +45,7 @@ export function FreeRoomFinder({ rooms, busy }: { rooms: RoomInfo[]; busy: Busy[
 
   const result = useMemo(() => {
     if (!at) return null;
-    return freeRooms(roomStatus(rooms, busy, at.day, at.min), at.min);
+    return freeRooms(roomStatus(rooms, busy, at.day, at.min, pakistanToday()), at.min);
   }, [at, rooms, busy]);
 
   if (!rooms.length) {
@@ -85,7 +95,9 @@ export function FreeRoomFinder({ rooms, busy }: { rooms: RoomInfo[]; busy: Busy[
             Now
           </Button>
         </div>
-        <p className="text-footnote text-sec">Pakistan time, from this week&apos;s timetable.</p>
+        <p className="text-footnote text-sec">
+          Pakistan time, from this week&apos;s timetable{updated ? ` · Updated ${updated}` : ""}.
+        </p>
       </div>
 
       {outside ? (

@@ -100,3 +100,13 @@ export function alertLine(change: { kind?: unknown; before?: unknown; after?: un
       return "";
   }
 }
+
+/** "18 Nov": when a timetable was published, in Pakistan time (launch fix 9). */
+export function updatedLabel(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  return new Date(iso).toLocaleDateString("en-PK", {
+    timeZone: "Asia/Karachi",
+    day: "numeric",
+    month: "short",
+  });
+}

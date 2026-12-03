@@ -164,3 +164,30 @@ export async function resolveTimetableReport(
   if (error) return fail(friendly(error, "Couldn't update. Try again."));
   return { ok: true, data: undefined };
 }
+
+const roomSchema = z.object({
+  roomId: id,
+  kind: z.enum(["lecture", "lab", "hall", "online", "office", "other"]),
+  closedUntil: z.iso.date().nullable(),
+  note: z.string().trim().max(120).optional(),
+});
+
+/** Launch fix 9: an editor fixes a room's type or closes it until a date. */
+export async function updateRoom(input: z.input<typeof roomSchema>): Promise<ActionResult> {
+  const parsed = roomSchema.safeParse(input);
+  if (!parsed.success) return fail("Check the room and date");
+  const s = await session();
+  if (!s) return fail("Your session expired. Log in again.");
+  const { roomId, kind, closedUntil, note } = parsed.data;
+  // The generated types don't know a date argument can be null.
+  const none = null as unknown as string;
+  const { error } = await s.supabase.rpc("update_room", {
+    p_room: roomId,
+    p_kind: kind,
+    p_closed_until: closedUntil ?? none,
+    p_note: note || undefined,
+  });
+  if (error) return fail(friendly(error, "Couldn't save the room. Try again."));
+  revalidateTag(TIMETABLE_TAG);
+  return { ok: true, data: undefined };
+}

@@ -46,8 +46,15 @@ describe("room status", () => {
     expect(s.find((r) => r.room.id === "CR-90")).toMatchObject({ state: "free", until: null });
     expect(s.find((r) => r.room.id === "CR-162")).toMatchObject({ state: "free", until: null });
   });
-  it("leaves out online rooms", () => {
-    expect(roomStatus([room("Online", null, "online")], [], 0, 500)).toEqual([]);
+  it("leaves out online rooms and offices", () => {
+    expect(
+      roomStatus([room("Online", null, "online"), room("HOD", "MAB", "office")], [], 0, 500),
+    ).toEqual([]);
+  });
+  it("leaves out rooms closed through today or later, and brings them back after", () => {
+    const closed = { ...room("CR-170"), closed_until: "2026-12-05" };
+    expect(roomStatus([closed], [], 0, 500, "2026-12-05")).toEqual([]);
+    expect(roomStatus([closed], [], 0, 500, "2026-12-06")).toHaveLength(1);
   });
 });
 

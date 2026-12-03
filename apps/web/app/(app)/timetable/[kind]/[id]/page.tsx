@@ -6,6 +6,9 @@ import { ClassList, type ViewClass } from "@/components/timetable/class-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { getSession } from "@/lib/auth/session";
+import { pakistanToday } from "@/lib/calendar";
+import { campusTimetable } from "@/lib/timetable/campus.server";
+import { updatedLabel } from "@/lib/timetable/format";
 
 export const metadata: Metadata = { title: "Timetable" };
 
@@ -25,19 +28,40 @@ const EMPTY: Record<Kind, string> = {
 export default async function TimetableViewPage({ params }: Props) {
   const { kind, id } = await params;
   if (!KINDS.includes(kind as Kind) || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { supabase, user } = await getSession();
+  const { supabase, user, profile } = await getSession();
   if (!user) redirect(`/login?next=/timetable/${kind}/${id}`);
-  const { data } = await supabase.rpc("timetable_view", { p_kind: kind, p_id: id });
+  const [{ data }, { data: term }] = await Promise.all([
+    supabase.rpc("timetable_view", { p_kind: kind, p_id: id }),
+    supabase.rpc("current_term"),
+  ]);
   const view = data as unknown as View | null;
   if (!view) notFound();
+  // When it was last published, and whether an editor closed this room (launch fix 9).
+  const campus =
+    profile?.verification_status === "verified" && profile.university_id
+      ? await campusTimetable(profile.university_id, term ?? null).catch(() => null)
+      : null;
+  const updated = updatedLabel(campus?.updated_at);
+  const room = kind === "room" ? campus?.rooms.find((r) => r.id === id) : undefined;
+  const closed = room?.closed_until && room.closed_until >= pakistanToday() ? room : null;
+  const subtitle = [view.subtitle, updated && `Updated ${updated}`].filter(Boolean).join(" · ");
 
   return (
     <AppShell>
       <ScreenHeader
         title={view.title}
-        subtitle={view.subtitle ?? undefined}
+        subtitle={subtitle || undefined}
         back="/timetable?tab=lookup"
       />
+      {closed && (
+        <p
+          role="status"
+          className="rounded-card bg-tint px-4 py-3 text-subhead font-semibold text-tint-text"
+        >
+          Closed until {updatedLabel(`${closed.closed_until}T12:00:00+05:00`)}
+          {closed.closed_note ? ` · ${closed.closed_note}` : ""}
+        </p>
+      )}
       {view.classes.length ? (
         <ClassList classes={view.classes} hide={kind as Kind} />
       ) : (

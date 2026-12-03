@@ -19,6 +19,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { BellSlot } from "@/components/notifications/bell-slot";
 import { campusTimetable } from "@/lib/timetable/campus.server";
+import { updatedLabel } from "@/lib/timetable/format";
 
 export const metadata: Metadata = { title: "Timetable" };
 
@@ -151,6 +152,7 @@ export default async function TimetablePage({ searchParams }: Props) {
             })),
             room: (rooms ?? []).map((r) => ({ id: r.id, label: r.label })),
           }}
+          updated={updatedLabel(shared?.updated_at)}
         />
       )}
       {tab === "rooms" && (
@@ -161,8 +163,11 @@ export default async function TimetablePage({ searchParams }: Props) {
             building: r.building,
             floor: r.floor,
             kind: r.kind,
+            closed_until: r.closed_until,
+            closed_note: r.closed_note,
           }))}
           busy={busy ?? []}
+          updated={updatedLabel(shared?.updated_at)}
         />
       )}
       {tab === "week" && myTimetable && (
