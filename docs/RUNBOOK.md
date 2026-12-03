@@ -168,3 +168,30 @@ Check a few tables, then point the app at it or copy the rows you need back.
 | Restore tested | By  | Result |
 | -------------- | --- | ------ |
 |                |     |        |
+
+## 9. Load tests against staging
+
+Staging is the dev project for now (Vercel previews already use it). Never load-test production.
+
+**Once:** add four repository secrets (GitHub → Settings → Secrets and variables → Actions):
+`STAGING_SUPABASE_URL`, `STAGING_ANON_KEY` and `STAGING_SERVICE_ROLE_KEY` (dev project → Settings →
+API), and `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel → project → Settings → Deployment Protection →
+Protection Bypass for Automation).
+
+**Each run:** GitHub → Actions → "Load test (staging)" → Run workflow, with a preview address (any
+recent PR's Vercel preview), a scenario and the peak number of students. Try 5 first, then 500.
+
+- `rush`: the 8 am rush. Students of one section open Explore, then the timetable, all arriving
+  within 5 minutes.
+- `alert`: a section-wide change alert. Everyone opens Notifications and the timetable within 90
+  seconds. For the real thing, publish a timetable change for that section in `/admin/timetable`
+  just before starting.
+
+The run creates 25 load-test students (`load-staging-N@example.com`) in the busiest section,
+shares their sessions between the virtual students, and deletes them at the end. Targets: p95
+under 300 ms and under 1% errors. The one-student baseline shows the round trip from the GitHub
+runner to the preview; subtract it before comparing with the target. Afterwards, open Supabase →
+Reports → Query performance and check that no hot query does a sequential scan.
+
+If a run is cancelled before the clean-up step, run it locally to remove the students:
+`node load/staging/students.mjs cleanup` with the three `STAGING_*` variables set.
