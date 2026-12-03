@@ -40,4 +40,5 @@ apps/web/screenshots/
 
 # load test tokens and Lighthouse runs
 load/tokens.json
+load/staging-sessions.json
 .lighthouseci/

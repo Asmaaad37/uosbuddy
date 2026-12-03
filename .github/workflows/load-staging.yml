@@ -1,0 +1,66 @@
+name: Load test (staging)
+
+# Launch fix 8: the 8 am rush and a section-wide alert, through the real app (a Vercel preview)
+# with data from the staging project (for now the dev project). Run by hand only.
+# Needs repository secrets STAGING_SUPABASE_URL, STAGING_ANON_KEY, STAGING_SERVICE_ROLE_KEY and
+# VERCEL_AUTOMATION_BYPASS_SECRET. Never point it at production: students.mjs refuses to.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Preview address, e.g. https://uosbuddy-git-main-....vercel.app"
+        required: true
+      scenario:
+        description: "rush (8 am rush) or alert (section-wide change alert)"
+        required: true
+        default: rush
+        type: choice
+        options: [rush, alert]
+      vus:
+        description: "Students at the peak (try 5 first)"
+        required: true
+        default: "500"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-staging
+  cancel-in-progress: false
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_ANON_KEY: ${{ secrets.STAGING_ANON_KEY }}
+      STAGING_SERVICE_ROLE_KEY: ${{ secrets.STAGING_SERVICE_ROLE_KEY }}
+      BASE: ${{ inputs.base_url }}
+      SCENARIO: ${{ inputs.scenario }}
+      PEAK: ${{ inputs.vus }}
+      BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create load-test students and sign them in
+        run: node load/staging/students.mjs setup
+      - uses: grafana/setup-k6-action@v1
+      # One student first: the round trip from the runner to the preview, to subtract below.
+      - name: Baseline, one student
+        continue-on-error: true
+        run: >
+          k6 run --summary-trend-stats "avg,med,p(95),p(99),max"
+          -e BASE="$BASE" -e BYPASS="$BYPASS" -e SCENARIO="$SCENARIO" -e VUS=1 load/staging/rush.js
+      - name: Peak load
+        run: >
+          k6 run --summary-trend-stats "avg,med,p(95),p(99),max"
+          -e BASE="$BASE" -e BYPASS="$BYPASS" -e SCENARIO="$SCENARIO" -e VUS="$PEAK" load/staging/rush.js
+      - name: Delete the load-test students
+        if: always()
+        run: node load/staging/students.mjs cleanup
