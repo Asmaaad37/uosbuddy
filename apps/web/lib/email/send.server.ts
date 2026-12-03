@@ -17,6 +17,10 @@ function getTransport() {
     port: serverEnv.SMTP_PORT,
     secure: serverEnv.SMTP_PORT === 465,
     auth: { user: serverEnv.SMTP_USER, pass: serverEnv.SMTP_PASSWORD },
+    // A stuck mail server fails one email instead of holding the request open.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   });
   return transport;
 }

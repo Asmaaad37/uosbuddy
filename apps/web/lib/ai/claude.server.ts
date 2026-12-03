@@ -15,7 +15,12 @@ export const aiEnabled = () => aiFake() || !!serverEnv.ANTHROPIC_API_KEY;
 
 export function claude() {
   if (!serverEnv.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
-  client ??= new Anthropic({ apiKey: serverEnv.ANTHROPIC_API_KEY, maxRetries: 2 });
+  // 50 s per try: under the 60 s limit of the routes that call it, so they can still answer.
+  client ??= new Anthropic({
+    apiKey: serverEnv.ANTHROPIC_API_KEY,
+    maxRetries: 2,
+    timeout: 50_000,
+  });
   return client;
 }
 
