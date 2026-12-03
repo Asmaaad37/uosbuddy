@@ -127,6 +127,40 @@ cron.job_run_details order by start_time desc limit 20;`
 
 ## 8. Backups
 
+**Before every production change** (a migration push, a manual SQL fix in the SQL editor, a large
+import), take your own backup. On the Free plan this is the only backup there is.
+
+1. Once: install the PostgreSQL 17 command line tools. Download the Windows installer from
+   postgresql.org (EDB) and, in the installer, tick only **Command Line Tools**. Add
+   `C:\Program Files\PostgreSQL\17\bin` to your PATH and open a new PowerShell window. Check with
+   `pg_dump --version` (17 or newer).
+2. Each time, in PowerShell from the repo folder (`W:\REA`):
+
+   ```powershell
+   .\scripts\backup-prod.ps1
+   ```
+
+   It asks for the production connection string (Supabase → uosbuddy-prod → **Connect** →
+   **Session pooler** → copy the URI and put the database password in it). What you paste is
+   hidden and never saved. The dump goes to `W:\backups\uosbuddy-prod-<date>_<time>.dump`.
+
+3. Make the production change only after it prints **Backup done**. Keep the last few dumps off
+   this PC too (Google Drive) and delete older ones.
+
+The dump has all app data, accounts and file records, but not the photos and documents
+themselves (those live in Storage).
+
+**Restoring** after a bad change: create a new Supabase project (ask before touching
+production), then run
+
+```powershell
+pg_restore --no-owner --no-privileges --clean --if-exists -d "<that project's connection string>" W:\backups\uosbuddy-prod-<date>_<time>.dump
+```
+
+Check a few tables, then point the app at it or copy the rows you need back.
+
+**Supabase's own backups:**
+
 - Supabase takes daily backups (Pro plan keeps 7 days; point-in-time recovery is an add-on).
 - **Once a month, test a restore**: restore the latest backup into a new project, open it, and
   check a few tables have today's data. Note the date here.

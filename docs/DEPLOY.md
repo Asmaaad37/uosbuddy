@@ -34,7 +34,8 @@ The AI runs inside the web app (Claude), so there's no separate AI server to hos
    Keep Vercel's functions in the same region (`regions` in `apps/web/vercel.json`): `bom1` for
    Mumbai. The current production project is in Tokyo, so the functions run in `hnd1` (DECISIONS,
    2026-11-20).
-2. Apply the schema from your PC:
+2. Apply the schema from your PC. **For every later push, run `.\scripts\backup-prod.ps1`
+   first** (runbook §8, Backups):
    ```sh
    npx supabase link --project-ref <prod-ref>
    pnpm db:push
