@@ -22,6 +22,7 @@ export const publicSchema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: optional,
   NEXT_PUBLIC_SUPPORT_EMAIL: optional,
+  NEXT_PUBLIC_SUPPORT_SOCIAL_URL: z.url().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicSchema>;
@@ -48,4 +49,5 @@ export const publicEnv = parsePublicEnv({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
   NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
+  NEXT_PUBLIC_SUPPORT_SOCIAL_URL: process.env.NEXT_PUBLIC_SUPPORT_SOCIAL_URL || undefined,
 });

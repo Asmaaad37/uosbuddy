@@ -44,7 +44,7 @@ export async function pushTo(userIds: string[], payload: PushPayload): Promise<n
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           JSON.stringify(payload),
-          { TTL: 60 * 60, urgency: "high" },
+          { TTL: 60 * 60, urgency: "high", timeout: 10_000 },
         );
         sent++;
       } catch (error) {

@@ -21,6 +21,41 @@ describe("Pakistan time", () => {
   });
 });
 
+describe("Pakistan time at the edges (launch fix 10)", () => {
+  it("rolls over at midnight in Pakistan, not UTC", () => {
+    // Friday 4 Dec 2026, 23:59 in Pakistan = 18:59 UTC.
+    expect(pakistanNow(new Date("2026-12-04T18:59:00Z"))).toEqual({ day: 4, min: 1439 });
+    // One minute later it's Saturday 00:00 in Pakistan, still Friday in UTC.
+    expect(pakistanNow(new Date("2026-12-04T19:00:00Z"))).toEqual({ day: 5, min: 0 });
+    // Sunday 23:59 → Monday 00:00.
+    expect(pakistanNow(new Date("2026-12-06T18:59:00Z"))).toEqual({ day: 6, min: 1439 });
+    expect(pakistanNow(new Date("2026-12-06T19:00:00Z"))).toEqual({ day: 0, min: 0 });
+  });
+
+  it("handles Friday's long prayer break between classes", () => {
+    const friday = [item(4, 480, 570, "Morning"), item(4, 870, 960, "After Jumu'ah")];
+    // 13:00 on Friday: the morning class is over and the next one starts at 14:30.
+    expect(nowNext(friday, { day: 4, min: 780 })).toMatchObject({
+      state: "next",
+      item: { title: "After Jumu'ah" },
+      minutesUntil: 90,
+    });
+    expect(nowNext(friday, { day: 4, min: 1439 })).toEqual({ state: "done" });
+  });
+
+  it("starts the next day fresh at midnight", () => {
+    const week = [item(4, 480, 570), item(5, 540, 600, "Saturday lab")];
+    // Saturday 00:00: Friday's classes no longer count; Saturday's first is next.
+    expect(nowNext(week, { day: 5, min: 0 })).toMatchObject({
+      state: "next",
+      item: { title: "Saturday lab" },
+      minutesUntil: 540,
+    });
+    // Sunday: no classes, nothing to show.
+    expect(nowNext(week, { day: 6, min: 0 })).toEqual({ state: "none" });
+  });
+});
+
 describe("Pakistan Monday", () => {
   it("is the Monday of the week in Pakistan", () => {
     // Wednesday 26 Nov 2026, 10:00 in Pakistan.

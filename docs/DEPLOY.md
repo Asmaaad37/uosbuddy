@@ -71,6 +71,7 @@ The AI runs inside the web app (Claude), so there's no separate AI server to hos
    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`      | Supabase → Project settings → API                                    |
    | `NEXT_PUBLIC_SITE_URL`                                                                        | `https://<your-domain>`                                              |
    | `NEXT_PUBLIC_SUPPORT_EMAIL`                                                                   | A shared support inbox (not a personal address)                      |
+   | `NEXT_PUBLIC_SUPPORT_SOCIAL_URL`                                                              | Optional: one social account for help (shown in Me > Help)           |
    | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`                          | Your email provider                                                  |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                      | Cloudflare Turnstile                                                 |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                          | Upstash (rate limits)                                                |

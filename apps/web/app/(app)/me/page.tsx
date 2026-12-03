@@ -15,6 +15,8 @@ import {
   Library,
   LifeBuoy,
   Lock,
+  Mail,
+  MessageCircle,
   ShieldCheck,
   UserRound,
   VolumeX,
@@ -28,6 +30,7 @@ import { HeroCard } from "@/components/ui/hero-card";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
 import { getSession } from "@/lib/auth/session";
+import { publicEnv } from "@/lib/env";
 import { completeness } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Me" };
@@ -243,6 +246,25 @@ export default async function MePage() {
 
       <GroupedList header="Help">
         <Row href="/safety" icon={LifeBuoy} title="Safety centre" />
+        {publicEnv.NEXT_PUBLIC_SUPPORT_EMAIL && (
+          <Row
+            href={`mailto:${publicEnv.NEXT_PUBLIC_SUPPORT_EMAIL}`}
+            icon={Mail}
+            title="Help and contact"
+            subtitle={publicEnv.NEXT_PUBLIC_SUPPORT_EMAIL}
+          />
+        )}
+        {publicEnv.NEXT_PUBLIC_SUPPORT_SOCIAL_URL && (
+          <Row
+            href={publicEnv.NEXT_PUBLIC_SUPPORT_SOCIAL_URL}
+            icon={MessageCircle}
+            title="Message us"
+            subtitle={new URL(publicEnv.NEXT_PUBLIC_SUPPORT_SOCIAL_URL).hostname.replace(
+              /^www\./,
+              "",
+            )}
+          />
+        )}
         <Row
           href="/me/data"
           icon={Download}

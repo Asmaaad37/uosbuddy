@@ -24,10 +24,16 @@ export function Comments({
   postId,
   comments,
   anonymousAllowed,
+  total = comments.length,
+  moreHref,
 }: {
   postId: string;
   comments: Comment[];
   anonymousAllowed: boolean;
+  /** All comments on the post; only the first ones are loaded (launch fix 10). */
+  total?: number;
+  /** Loads the next batch, when there is one. */
+  moreHref?: string;
 }) {
   const id = useId();
   const router = useRouter();
@@ -135,7 +141,7 @@ export function Comments({
   return (
     <section aria-labelledby={`${id}-title`} className="grid gap-4">
       <h2 id={`${id}-title`} className="text-lg font-bold">
-        {comments.length} {comments.length === 1 ? "comment" : "comments"}
+        {total} {total === 1 ? "comment" : "comments"}
       </h2>
 
       <form onSubmit={submit} className="grid gap-2">
@@ -197,6 +203,13 @@ export function Comments({
           </li>
         ))}
       </ul>
+      {moreHref && (
+        <Button asChild variant="tinted" size="sm" className="justify-self-center">
+          <Link href={moreHref} scroll={false}>
+            Show more
+          </Link>
+        </Button>
+      )}
 
       <ReportDialog
         open={!!reporting}
