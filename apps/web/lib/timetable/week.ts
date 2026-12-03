@@ -49,6 +49,20 @@ const DAY_INDEX: Record<string, number> = {
 };
 
 /** Day (0 = Monday) and minute of the day in Pakistan, whatever the device's time zone. */
+/** Monday of the current week in Pakistan as YYYY-MM-DD (the database's this_week()). */
+export function pakistanMonday(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const today = Date.UTC(get("year"), get("month") - 1, get("day"));
+  const sinceMonday = (new Date(today).getUTCDay() + 6) % 7;
+  return new Date(today - sinceMonday * 86_400_000).toISOString().slice(0, 10);
+}
+
 export function pakistanNow(date = new Date()): { day: number; min: number } {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Karachi",

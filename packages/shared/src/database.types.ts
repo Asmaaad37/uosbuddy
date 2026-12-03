@@ -4571,6 +4571,7 @@ export type Database = {
         }[]
       }
       calendar_reminders_due: { Args: never; Returns: number }
+      campus_timetable: { Args: { p_university: string }; Returns: Json }
       can_edit_calendar: { Args: { p_university: string }; Returns: boolean }
       can_moderate: {
         Args: { p_space: string; p_university: string }
@@ -4985,6 +4986,7 @@ export type Database = {
         }[]
       }
       is_admin: { Args: never; Returns: boolean }
+      is_bulk_push: { Args: { p_type: string }; Returns: boolean }
       is_custom_group: { Args: { p_conversation: string }; Returns: boolean }
       is_data_editor: {
         Args: { p_department: string; p_scope: string }
@@ -5509,6 +5511,7 @@ export type Database = {
         }
       }
       send_ping: { Args: { p_target: string }; Returns: string }
+      send_queued_pushes: { Args: { p_limit?: number }; Returns: number }
       send_test_notification: { Args: never; Returns: string }
       set_digest: {
         Args: { p_on: boolean; p_user: string }

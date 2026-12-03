@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duration, nowNext, pakistanNow, toWeekItems, type WeekItem } from "./week";
+import { duration, nowNext, pakistanMonday, pakistanNow, toWeekItems, type WeekItem } from "./week";
 
 const item = (day: number, start: number, end: number, title = "Class"): WeekItem => ({
   key: `${day}-${start}`,
@@ -18,6 +18,17 @@ describe("Pakistan time", () => {
     expect(pakistanNow(new Date("2026-11-18T03:30:00Z"))).toEqual({ day: 2, min: 510 });
     // 2026-11-22 20:00 UTC is Monday 01:00 in Pakistan.
     expect(pakistanNow(new Date("2026-11-22T20:00:00Z"))).toEqual({ day: 0, min: 60 });
+  });
+});
+
+describe("Pakistan Monday", () => {
+  it("is the Monday of the week in Pakistan", () => {
+    // Wednesday 26 Nov 2026, 10:00 in Pakistan.
+    expect(pakistanMonday(new Date("2026-11-26T05:00:00Z"))).toBe("2026-11-23");
+    // Sunday 29 Nov, 23:30 in Pakistan: still the same week.
+    expect(pakistanMonday(new Date("2026-11-29T18:30:00Z"))).toBe("2026-11-23");
+    // Monday 30 Nov, 00:30 in Pakistan (still Sunday in UTC): the new week.
+    expect(pakistanMonday(new Date("2026-11-29T19:30:00Z"))).toBe("2026-11-30");
   });
 });
 

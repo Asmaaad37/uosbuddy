@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { z } from "zod";
+import { TIMETABLE_TAG } from "@/lib/timetable/campus.server";
 import { fail, friendly, session } from "@/lib/action-helpers.server";
 import type { ActionResult } from "./onboarding";
 
@@ -20,6 +22,8 @@ async function call(
   if (!s) return fail("Your session expired. Log in again.");
   const { error } = await s.supabase.rpc(fn, { p_import: importId });
   if (error) return fail(friendly(error, fallback));
+  // Students see the new timetable at once (launch fix 6).
+  revalidateTag(TIMETABLE_TAG);
   return { ok: true, data: undefined };
 }
 
