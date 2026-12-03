@@ -45,6 +45,8 @@ export const options = {
   },
   thresholds: {
     http_req_failed: ["rate<0.01"],
+    // A redirect to /login is not an HTTP failure, so also require the pages to load.
+    checks: ["rate>0.99"],
     "http_req_duration{name:explore}": ["p(95)<300"],
     "http_req_duration{name:timetable}": ["p(95)<300"],
     "http_req_duration{name:notifications}": ["p(95)<300"],
