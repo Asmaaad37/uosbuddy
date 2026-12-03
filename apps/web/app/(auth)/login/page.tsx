@@ -7,6 +7,7 @@ import { OnboardingShell } from "@/components/onboarding/shell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getUniversity } from "@/lib/supabase/public";
 import { safeNext } from "@/lib/auth/routing";
+import { ClearOfflinePages } from "@/components/pwa/offline-note";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -27,6 +28,7 @@ export default async function LoginPage({
 
   return (
     <OnboardingShell back="/" title="Welcome back">
+      <ClearOfflinePages />
       {error && (
         <p role="alert" className="rounded-field border border-danger/40 bg-danger/10 p-3 text-sm">
           {error}

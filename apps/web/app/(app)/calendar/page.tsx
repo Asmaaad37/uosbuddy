@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { getSession } from "@/lib/auth/session";
 import { pakistanToday, type CalendarEvent } from "@/lib/calendar";
+import { OfflineNote } from "@/components/pwa/offline-note";
 
 export const metadata: Metadata = { title: "Academic calendar" };
 
@@ -30,6 +31,7 @@ export default async function CalendarPage() {
         back="/explore"
         subtitle="From the university's official calendar."
       />
+      <OfflineNote renderedAt={new Date().toISOString()} />
       {events?.length ? (
         <CalendarView
           events={events as CalendarEvent[]}

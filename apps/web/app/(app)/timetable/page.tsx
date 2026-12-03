@@ -19,6 +19,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { BellSlot } from "@/components/notifications/bell-slot";
 import { campusTimetable } from "@/lib/timetable/campus.server";
+import { OfflineNote } from "@/components/pwa/offline-note";
 
 export const metadata: Metadata = { title: "Timetable" };
 
@@ -113,6 +114,7 @@ export default async function TimetablePage({ searchParams }: Props) {
           </span>
         }
       />
+      <OfflineNote renderedAt={new Date().toISOString()} />
       <SegmentedControl
         label="Timetable sections"
         value={segment}
