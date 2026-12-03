@@ -15,7 +15,14 @@ const MODES = [
 type Mode = (typeof MODES)[number]["key"];
 
 /** Phase 11.3: look up any section's, teacher's or room's week. */
-export function Lookup({ options }: { options: Record<Mode, Option[]> }) {
+export function Lookup({
+  options,
+  updated,
+}: {
+  options: Record<Mode, Option[]>;
+  /** When the timetable was last published, e.g. "18 Nov" (launch fix 9). */
+  updated?: string | null;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("section");
   const [value, setValue] = useState("");
@@ -63,6 +70,7 @@ export function Lookup({ options }: { options: Record<Mode, Option[]> }) {
           <Button type="submit" disabled={!value}>
             Show their week
           </Button>
+          {updated && <p className="text-footnote text-sec">Updated {updated}</p>}
         </form>
       ) : (
         <p className="text-sec">

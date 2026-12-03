@@ -29,7 +29,11 @@ export type CampusTimetable = {
     building: string | null;
     floor: number | null;
     kind: string;
+    closed_until: string | null;
+    closed_note: string | null;
   }[];
+  /** When a timetable for this university and term was last published (launch fix 9). */
+  updated_at: string | null;
   busy: { room_id: string; day: number; start_min: number; end_min: number }[];
 };
 

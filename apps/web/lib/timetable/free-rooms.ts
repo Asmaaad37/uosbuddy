@@ -6,6 +6,9 @@ export type RoomInfo = {
   building: string | null;
   floor: number | null;
   kind: string;
+  /** Closed through this date (YYYY-MM-DD) by an editor (launch fix 9). */
+  closed_until?: string | null;
+  closed_note?: string | null;
 };
 export type Busy = { room_id: string | null; day: number; start_min: number; end_min: number };
 
@@ -22,13 +25,15 @@ export const SOON = 30;
 /**
  * Each room's state at `min` on `day`. A busy room frees at the end of its run of classes
  * (back-to-back classes count as one). A free room is free until its next class, or for the
- * rest of the day (`until: null`). Online rooms aren't places, so they're left out.
+ * rest of the day (`until: null`). Online rooms aren't places and offices aren't for studying,
+ * so they're left out, and so are rooms an editor closed through `today` or later.
  */
 export function roomStatus(
   rooms: RoomInfo[],
   busy: Busy[],
   day: number,
   min: number,
+  today?: string,
 ): RoomStatus[] {
   const byRoom = new Map<string, Busy[]>();
   for (const b of busy) {
@@ -38,7 +43,8 @@ export function roomStatus(
     byRoom.set(b.room_id, list);
   }
   return rooms
-    .filter((r) => r.kind !== "online")
+    .filter((r) => r.kind !== "online" && r.kind !== "office")
+    .filter((r) => !(today && r.closed_until && r.closed_until >= today))
     .map((room): RoomStatus => {
       const classes = (byRoom.get(room.id) ?? []).sort((a, b) => a.start_min - b.start_min);
       const now = classes.find((c) => c.start_min <= min && min < c.end_min);

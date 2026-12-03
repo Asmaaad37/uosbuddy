@@ -5,6 +5,8 @@ import { CalendarClock } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ImportForm } from "@/components/admin/timetable-import";
 import { TimetableReports, type TimetableReport } from "@/components/admin/timetable-reports";
+import { RoomEditor, type EditableRoom } from "@/components/admin/room-editor";
+import { pakistanToday } from "@/lib/calendar";
 import { Pill } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { homePath } from "@/lib/auth/routing";
@@ -34,7 +36,7 @@ export default async function TimetableImportsPage() {
   // CS first (the owner's choice), then the rest by name.
   departments.sort((a, b) => Number(b.short_code === "CS") - Number(a.short_code === "CS"));
 
-  const [{ data: imports }, { data: reports }] = await Promise.all([
+  const [{ data: imports }, { data: reports }, { data: roomRows }] = await Promise.all([
     supabase
       .from("timetable_imports")
       .select(
@@ -43,7 +45,22 @@ export default async function TimetableImportsPage() {
       .order("created_at", { ascending: false })
       .limit(30),
     supabase.rpc("timetable_report_queue"),
+    supabase
+      .from("rooms")
+      .select("id, code, kind, closed_until, closed_note, department_id, building:buildings(code)")
+      .order("code"),
   ]);
+  // Rooms this editor may change: every room for admins, else their departments' rooms.
+  const editableRooms: EditableRoom[] = (roomRows ?? [])
+    .filter((r) => isAdmin || (r.department_id && editable.has(r.department_id)))
+    .map((r) => ({
+      id: r.id,
+      label: r.building?.code ? `${r.building.code} ${r.code}` : r.code,
+      kind: r.kind,
+      closed_until: r.closed_until,
+      closed_note: r.closed_note,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   return (
     <AdminShell current="/admin/timetable" isAdmin={isAdmin} back={homePath(profile)}>
@@ -61,6 +78,15 @@ export default async function TimetableImportsPage() {
             Wrong info reported · {reports!.length}
           </h2>
           <TimetableReports reports={reports as unknown as TimetableReport[]} />
+        </section>
+      )}
+
+      {editableRooms.length > 0 && (
+        <section aria-labelledby="rooms" className="grid gap-2">
+          <h2 id="rooms" className="text-lg font-bold">
+            Rooms
+          </h2>
+          <RoomEditor rooms={editableRooms} today={pakistanToday()} />
         </section>
       )}
 
