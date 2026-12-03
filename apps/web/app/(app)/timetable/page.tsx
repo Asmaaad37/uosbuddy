@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { BellSlot } from "@/components/notifications/bell-slot";
+import { campusTimetable } from "@/lib/timetable/campus.server";
 
 export const metadata: Metadata = { title: "Timetable" };
 
@@ -53,6 +54,11 @@ export default async function TimetablePage({ searchParams }: Props) {
         : "week";
   const segment = tab === "together" || tab === "now" ? "people" : tab;
   const { data: term } = await supabase.rpc("current_term");
+  // Cached with the service role, so only for verified students (as live_entries() requires).
+  const campus =
+    profile?.verification_status === "verified" && profile.university_id
+      ? campusTimetable(profile.university_id, term ?? null).catch(() => null)
+      : Promise.resolve(null);
 
   const [
     { data: slots },
@@ -62,10 +68,7 @@ export default async function TimetablePage({ searchParams }: Props) {
     { data: privacy },
     { data: presence },
     { data: official },
-    { data: groups },
-    { data: teachers },
-    { data: rooms },
-    { data: busy },
+    shared,
   ] = await Promise.all([
     tab === "week"
       ? supabase
@@ -88,17 +91,13 @@ export default async function TimetablePage({ searchParams }: Props) {
       ? supabase.from("presence").select("on_campus_until").eq("user_id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
     tab === "week" ? supabase.rpc("my_timetable") : Promise.resolve({ data: null }),
-    tab === "week" || tab === "lookup"
-      ? supabase.rpc("timetable_groups")
-      : Promise.resolve({ data: [] }),
-    tab === "lookup" ? supabase.rpc("timetable_teachers") : Promise.resolve({ data: [] }),
-    tab === "lookup" || tab === "rooms"
-      ? supabase.rpc("timetable_rooms")
-      : Promise.resolve({ data: [] }),
-    tab === "rooms"
-      ? supabase.rpc("live_entries").select("room_id, day, start_min, end_min")
-      : Promise.resolve({ data: [] }),
+    // Shared by every student in the university: cached per term and week (launch fix 6).
+    tab === "week" || tab === "lookup" || tab === "rooms" ? campus : Promise.resolve(null),
   ]);
+  const groups = shared?.groups ?? [];
+  const teachers = tab === "lookup" ? (shared?.teachers ?? []) : [];
+  const rooms = tab === "lookup" || tab === "rooms" ? (shared?.rooms ?? []) : [];
+  const busy = tab === "rooms" ? (shared?.busy ?? []) : [];
   const myTimetable = official as unknown as MyTimetable | null;
   const published = (groups ?? []).some((g) => g.department_id === profile?.department_id);
 
