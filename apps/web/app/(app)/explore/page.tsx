@@ -25,6 +25,7 @@ import { publicEnv } from "@/lib/env";
 import { inviteMessage, whatsappLink } from "@/lib/invite-text";
 import { toWeekItems, type MyTimetable } from "@/lib/timetable/week";
 import { pakistanToday, upcoming, type CalendarEvent } from "@/lib/calendar";
+import { OfflineNote } from "@/components/pwa/offline-note";
 
 export const metadata: Metadata = { title: "Explore" };
 
@@ -162,6 +163,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         />
       )}
 
+      <OfflineNote renderedAt={new Date().toISOString()} />
       <Shortcuts />
       <NextClass items={week} />
       <ComingUp events={upcoming((calendar ?? []) as CalendarEvent[], today, 1)} today={today} />

@@ -14,6 +14,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { clearOfflinePages } from "@/lib/pwa/offline-pages";
 
 /** Me → Appearance (redesign §5.5 #4): System, Dark or Light, saved on this device. */
 export function AppearanceRow() {
@@ -48,6 +49,8 @@ export function AppearanceRow() {
 async function logOut() {
   const giveUp = new Promise((resolve) => setTimeout(resolve, 2000));
   await Promise.race([forgetThisDevice().catch(() => {}), giveUp]);
+  // Saved offline pages are personal (launch fix 7).
+  await clearOfflinePages();
   await signOut();
 }
 

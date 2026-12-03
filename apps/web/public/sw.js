@@ -1,7 +1,12 @@
 // Service worker. Phase 5: Web Push. Phase 10: offline page and static asset caching.
-const VERSION = "v3"; // v3: the Buddy logo; drops icons cached before it
+// Launch fix 7: the last copy of Explore, Timetable and Calendar opens offline.
+const VERSION = "v4"; // v4: offline copies of Explore, Timetable and Calendar
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;
+// Personal pages kept for offline use; deleted on log out and on the login screen
+// (lib/pwa/offline-pages.ts), and on every new service worker version.
+const PAGES = `pages-${VERSION}`;
+const OFFLINE_PAGES = new Set(["/explore", "/timetable", "/calendar"]);
 const OFFLINE = "/offline";
 
 self.addEventListener("install", (event) => {
@@ -24,8 +29,9 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Only our own GETs. Pages always come from the network (they're personal and live);
-// with no connection, the offline page. Hashed build assets and icons are cached.
+// Only our own GETs. Pages always come from the network (they're personal and live). With no
+// connection: the last copy of Explore, Timetable or Calendar if we have one, else the offline
+// page. Hashed build assets and icons are cached.
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -33,8 +39,22 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
+    const keep = OFFLINE_PAGES.has(url.pathname) && !url.search;
     event.respondWith(
-      fetch(request).catch(() => caches.match(OFFLINE).then((r) => r || Response.error())),
+      fetch(request)
+        .then((res) => {
+          // Only a real page for this address: never a redirect (to log in, say) or an error.
+          if (keep && res.ok && !res.redirected && res.type === "basic") {
+            const copy = res.clone();
+            event.waitUntil(caches.open(PAGES).then((cache) => cache.put(url.pathname, copy)));
+          }
+          return res;
+        })
+        .catch(() =>
+          (keep ? caches.open(PAGES).then((cache) => cache.match(url.pathname)) : Promise.resolve())
+            .then((hit) => hit || caches.match(OFFLINE))
+            .then((r) => r || Response.error()),
+        ),
     );
     return;
   }
