@@ -58,7 +58,7 @@ select tests.as('Admin', format('select public.publish_import(public.stage_impor
                    where d.short_code = 'CS' and p.name = 'BS in Computer Science'),
     'intake_year', 2024, 'intake_term', 'fall', 'section', 'REG', 'course_code', 'CSCC-4401',
     'course_title', 'Usual class', 'teacher_name', 'Dr. Ayesha Kausar', 'building_code', 'MAB',
-    'room_code', 'CR-160', 'room_label', 'MAB CR-160', 'day', 0, 'start_min', 480, 'end_min', 570)))));
+    'room_code', 'CR-160', 'room_label', 'MAB CR-160', 'day', 0, 'start_min', 480, 'end_min', 570))));
 
 -- Another department of the same university, with its usual timetable.
 select tests.copy('Other department class',
