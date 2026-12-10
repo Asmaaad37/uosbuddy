@@ -13,7 +13,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseUrl}`,
   "font-src 'self'",
-  `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${posthogHost} https://*.ingest.sentry.io https://*.ingest.de.sentry.io`,
+  `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${posthogHost} https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self'",
   "manifest-src 'self'",
